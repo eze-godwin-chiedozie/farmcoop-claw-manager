@@ -1,0 +1,35 @@
+name: Unpack project archive
+"on":
+  workflow_dispatch:
+  push:
+    paths:
+      - farmcoop-claw-manager.zip
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack archive into repository root
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -o farmcoop-claw-manager.zip -d _extracted
+          rm -f farmcoop-claw-manager.zip
+          shopt -s dotglob nullglob
+          entries=(_extracted/*)
+          if [ "${#entries[@]}" -eq 1 ] && [ -d "${entries[0]}" ]; then
+            src="${entries[0]}"
+          else
+            src="_extracted"
+          fi
+          rm -rf "$src/.git" "$src/__MACOSX" _extracted/__MACOSX
+          cp -a "$src"/. .
+          rm -rf _extracted
+          rm -f .github/workflows/unzip.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add project code and demo video"
+          git push origin "HEAD:${{ github.ref_name }}"
