@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+*.key
+*.pem
+credentials*
+*secret*
+demo/slide-*.png
+demo/list.txt
